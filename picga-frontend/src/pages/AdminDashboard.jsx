@@ -213,6 +213,8 @@ export default function AdminDashboard() {
         axios.put(`http://localhost:8085/api/admin/utilisateurs/${id}/valider`, {}, { headers })
             .then(() => {
                 setEnAttente(p => p.filter(u => u.idUtilisateur !== id));
+                setLivreurs(p => p.map(u => u.idUtilisateur === id ? { ...u, statut: "Actif" } : u));
+                setAssociations(p => p.map(u => u.idUtilisateur === id ? { ...u, statut: "Actif" } : u));
                 flash("✅ Utilisateur validé");
             }).catch(() => flash("❌ Erreur lors de la validation"));
     };
@@ -220,6 +222,8 @@ export default function AdminDashboard() {
         axios.put(`http://localhost:8085/api/admin/utilisateurs/${id}/refuser`, {}, { headers })
             .then(() => {
                 setEnAttente(p => p.filter(u => u.idUtilisateur !== id));
+                setLivreurs(p => p.map(u => u.idUtilisateur === id ? { ...u, statut: "Refuse" } : u));
+                setAssociations(p => p.map(u => u.idUtilisateur === id ? { ...u, statut: "Refuse" } : u));
                 flash("✅ Utilisateur refusé");
             }).catch(() => flash("❌ Erreur lors du refus"));
     };
@@ -721,6 +725,7 @@ export default function AdminDashboard() {
                         items={topDonateursData
                             .slice(0, voirTousLesDonateurs ? topDonateursData.length : 7)
                             .map(d => ({
+                                id: d.idUtilisateur,
                                 name: `${d.prenom} ${d.nom}`,
                                 value: d.scoreReputation,
                                 trend: d.niveau
@@ -732,6 +737,7 @@ export default function AdminDashboard() {
                     <Leaderboard
                         title="Top Livreurs"
                         items={topLivreurs.map(l => ({
+                            id: l.idUtilisateur,
                             name: `${l.prenom} ${l.nom}`,
                             value: l.nombreLivraisons || 0,
                             trend: `${l.tauxSucces || 0}% succès`
@@ -741,6 +747,7 @@ export default function AdminDashboard() {
                     <Leaderboard
                         title="Top Associations"
                         items={topAssociations.map(a => ({
+                            id: a.idUtilisateur,
                             name: a.nomAssociation,
                             value: a.donsAdoptes,
                             trend: a.ville
@@ -1990,7 +1997,7 @@ function Leaderboard({ title, items, accent, onVoirTout, voirTout }) {
                 {items.map((it, i) => {
                     const Ico = icons[i] || Package;
                     return (
-                        <li key={it.name} style={S.leadRow} className="fb-row">
+                        <li key={it.id ?? `${it.name}-${i}`} style={S.leadRow} className="fb-row">
                             <div style={{ ...S.rank, background: i < 3 ? accent : "rgba(0,0,0,0.06)", color: i < 3 ? "#fff" : COLORS.ink }}>
                                 {i < 3 ? <Ico size={13} /> : i + 1}
                             </div>

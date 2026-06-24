@@ -1,6 +1,10 @@
 package ma.emsi.PIGCA.administrateur.service;
 
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
@@ -9,34 +13,42 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class EmailService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(EmailService.class);
+
     private final JavaMailSender mailSender;
 
-    public void envoyerEmailValidation(String destinataire, String nom) {
+    @Value("${spring.mail.username:}")
+    private String mailUsername;
+
+    @Value("${spring.mail.password:}")
+    private String mailPassword;
+
+    public boolean envoyerEmailValidation(String destinataire, String nom) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(destinataire);
-        message.setSubject("Food Bridge — Votre compte a été validé ✅");
+        message.setSubject("Food Bridge - Votre compte a ete valide");
         message.setText(
                 "Bonjour " + nom + ",\n\n" +
-                        "Nous avons le plaisir de vous informer que votre compte Food Bridge a été validé par notre équipe.\n\n" +
-                        "Vous pouvez maintenant vous connecter et accéder à toutes les fonctionnalités de la plateforme.\n\n" +
-                        "Bienvenue dans la communauté Food Bridge !\n\n" +
-                        "L'équipe Food Bridge"
+                        "Votre compte Food Bridge a ete valide par notre equipe.\n\n" +
+                        "Vous pouvez maintenant vous connecter et acceder a la plateforme.\n\n" +
+                        "Bienvenue dans la communaute Food Bridge !\n\n" +
+                        "L'equipe Food Bridge"
         );
-        mailSender.send(message);
+        return envoyer(message, destinataire);
     }
 
-    public void envoyerEmailRefus(String destinataire, String nom) {
+    public boolean envoyerEmailRefus(String destinataire, String nom) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(destinataire);
-        message.setSubject("Food Bridge — Votre demande d'inscription");
+        message.setSubject("Food Bridge - Votre demande d'inscription");
         message.setText(
                 "Bonjour " + nom + ",\n\n" +
-                        "Après examen de votre dossier, nous sommes dans l'obligation de vous informer que votre demande d'inscription a été refusée.\n\n" +
-                        "Pour plus d'informations, veuillez contacter notre équipe.\n\n" +
+                        "Apres examen de votre dossier, votre demande d'inscription a ete refusee.\n\n" +
+                        "Pour plus d'informations, veuillez contacter notre equipe.\n\n" +
                         "Cordialement,\n" +
-                        "L'équipe Food Bridge"
+                        "L'equipe Food Bridge"
         );
-        mailSender.send(message);
+        return envoyer(message, destinataire);
     }
 
     public void envoyerEmailOffreAcceptee(String destinataire, String nomLivreur, Long idCollecte) {
@@ -50,6 +62,22 @@ public class EmailService {
                         "Merci pour votre engagement humanitaire.\n\n" +
                         "L'equipe PIGCA"
         );
-        mailSender.send(message);
+        envoyer(message, destinataire);
+    }
+
+    private boolean envoyer(SimpleMailMessage message, String destinataire) {
+        if (mailUsername == null || mailUsername.isBlank() || mailPassword == null || mailPassword.isBlank()) {
+            LOGGER.warn("Email non envoye a {} : MAIL_USERNAME ou MAIL_PASSWORD absent", destinataire);
+            return false;
+        }
+
+        message.setFrom(mailUsername);
+        try {
+            mailSender.send(message);
+            return true;
+        } catch (MailException exception) {
+            LOGGER.error("Echec de l'envoi de l'email a {}", destinataire, exception);
+            return false;
+        }
     }
 }

@@ -133,7 +133,7 @@ Variables disponibles :
 - MAIL_USERNAME : adresse Gmail utilisee par Spring Mail
 - MAIL_PASSWORD : mot de passe d'application Gmail
 - GEMINI_API_KEY : cle API du service d'intelligence artificielle
-- JWT_SECRET : secret JWT encode en Base64, obligatoire
+- JWT_SECRET : secret JWT encode en Base64, obligatoire en production
 
 Exemple PowerShell avant le lancement :
 
@@ -143,6 +143,10 @@ $env:MAIL_USERNAME="votre-adresse@gmail.com"
 $env:MAIL_PASSWORD="votre-mot-de-passe-application"
 $env:GEMINI_API_KEY="votre-cle-api"
 $env:JWT_SECRET="une-cle-base64-securisee-d-au-moins-256-bits"
+
+En developpement local, une cle JWT de secours permet de demarrer sans
+configurer JWT_SECRET. Cette cle publique ne doit jamais etre utilisee pour
+un environnement accessible sur Internet.
 
 Attention : les anciennes cles exposees dans le projet doivent etre
 revoquees et remplacees avant toute mise en production.
